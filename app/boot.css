@@ -1,0 +1,13 @@
+#cbs-splash { position: fixed; inset: 0; z-index: 99999; background: #0b0e14; color: #e2e8f0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px; font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom); text-align: center; transition: opacity .35s; }
+#cbs-splash.done { opacity: 0; pointer-events: none; }
+#cbs-splash img { width: 84px; height: 84px; border-radius: 20px; }
+#cbs-splash h1 { margin: 4px 0 0; font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+#cbs-splash p { margin: 0; color: #94a3b8; min-height: 1.4em; }
+#cbs-splash small { color: #64748b; max-width: 320px; }
+#cbs-splash .bar { width: 180px; height: 4px; border-radius: 2px; background: #1e293b; overflow: hidden; }
+#cbs-splash .bar div { width: 40%; height: 100%; background: #10b981; border-radius: 2px; animation: cbs-slide 1.2s ease-in-out infinite; }
+#cbs-splash.error .bar { display: none; }
+#cbs-splash.error p { color: #f87171; }
+@keyframes cbs-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
