@@ -70,8 +70,23 @@ async function boot(sab, port) {
   status('Starting Python…');
   py = await loadPyodide({ indexURL: new URL('../pyodide-0.29.5/', location.href).href });
   status('Loading PDF, vision and chess libraries…');
-  await py.loadPackage(PYODIDE_PKGS.concat(WHEELS.map((w) => new URL('../wheels/' + w, location.href).href)),
-    { messageCallback: () => {} });
+  // Slow or flaky connections can drop a download; Pyodide only logs that, so check and retry.
+  const wanted = PYODIDE_PKGS.map((name) => ({ name, src: name }))
+    .concat(WHEELS.map((w) => ({ name: w.split('-')[0].replace(/_/g, '-').toLowerCase(), src: new URL('../wheels/' + w, location.href).href })));
+  const isLoaded = (n) => Object.keys(py.loadedPackages).some((k) => k.toLowerCase().replace(/_/g, '-') === n);
+  let errors = [];
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    const missing = wanted.filter((p) => !isLoaded(p.name));
+    if (!missing.length) break;
+    if (attempt > 1) status(`Retrying download (${missing.length} left, try ${attempt} of 4)…`);
+    errors = [];
+    await py.loadPackage(missing.map((p) => p.src), { messageCallback: () => {}, errorCallback: (m) => errors.push(m) });
+  }
+  const stillMissing = wanted.filter((p) => !isLoaded(p.name)).map((p) => p.name);
+  if (stillMissing.length) {
+    throw new Error('Could not download: ' + stillMissing.join(', ') +
+      '. Check your internet connection and reopen the app.\n' + errors.join('\n'));
+  }
 
   const FS = py.FS;
   for (const d of ['/app', '/app/py', '/app/_internal', '/app/_internal/models', '/app/_internal/models/v2',
